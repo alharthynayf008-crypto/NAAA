@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مسابقة المرحلة الابتدائية — NAF</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --ink: #0b192c;
+      --muted: #526071;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --accent: #f97316;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --bad: #b91c1c;
+      --bad-bg: #fee2e2;
+      --border: #dbe5f0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .app {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: #e0f2fe;
+      color: var(--primary-dark);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .badge.danger {
+      background: var(--bad-bg);
+      color: var(--bad);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(11, 25, 44, 0.05);
+    }
+
+    .hidden { display: none; }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 1rem;
+    }
+
+    .error {
+      color: var(--bad);
+      font-size: 0.88rem;
+      min-height: 20px;
+      margin-top: 6px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+
+    .option-card {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .option-card.active {
+      border-color: var(--primary);
+      background: #e0f2fe;
+      color: var(--primary-dark);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.98rem;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--ink);
+    }
+
+    .quiz-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .tag {
+      font-size: 0.82rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      font-weight: 700;
+    }
+
+    .question-banner {
+      display: grid;
+      grid-template-columns: 1fr 220px;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .question-banner.text-only {
+      grid-template-columns: 1fr;
+    }
+
+    .question-text {
+      margin: 0;
+      font-size: 1.25rem;
+      line-height: 1.6;
+    }
+
+    .choices {
+      display: grid;
+      gap: 10px;
+    }
+
+    .choice-btn {
+      text-align: start;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      padding: 14px 16px;
+      border-radius: 12px;
+      color: var(--ink);
+    }
+
+    .choice-btn.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .choice-btn.wrong {
+      background: var(--bad-bg);
+      border-color: var(--bad);
+      color: var(--bad);
+    }
+
+    .feedback-box {
+      display: none;
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+    }
+
+    .feedback-box.show { display: block; }
+    .feedback-box.ok { background: var(--ok-bg); color: var(--ok); }
+    .feedback-box.bad { background: var(--bad-bg); color: var(--bad); }
+
+    .score-big {
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin: 12px 0;
+    }
+
+    @media (max-width: 680px) {
+      .question-banner { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1 id="uiTitle">مسابقة المرحلة الابتدائية</h1>
+        <p id="uiSubtitle">بنك عشوائي يتجاوز 2,000 سؤال منوع من كتب رابع وسادس</p>
+      </div>
+      <div class="topbar-actions">
+        <span class="badge" id="headerPlayerBadge">المشارك: لم يُدخل بعد</span>
+        <span class="badge" id="bankStatBadge">جديدة: 0 / 0</span>
+        <button type="button" class="btn-secondary" id="langToggleBtn">English</button>
+      </div>
+    </header>
+
+    <section class="card" id="setupScreen">
+      <h2 id="uiWelcome">أهلاً بك يا بطل! اختر صفك وابدأ التحدي</h2>
+      <p id="uiWelcomeSub">اكتب اسمك، ثم اختر الصف ومستوى الصعوبة والمادة</p>
+
+      <div class="field">
+        <label for="playerNameInput" id="uiNameLabel">اسم الطالب المشارك</label>
+        <input type="text" id="playerNameInput" placeholder="مثال: نايف" />
+        <div class="error" id="nameError"></div>
+      </div>
+
+      <div class="field">
+        <label id="uiGradeLabel">اختر الصف الدراسي:</label>
+        <div class="grid" id="gradeGrid">
+          <button type="button" class="option-card active" data-grade="4">الصف الرابع الابتدائي</button>
+          <button type="button" class="option-card" data-grade="6">الصف السادس الابتدائي</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label id="uiDiffLabel">اختر مستوى الصعوبة:</label>
+        <div class="grid" id="difficultyGrid">
+          <button type="button" class="option-card active" data-diff="easy">سهل (35 ث)</button>
+          <button type="button" class="option-card" data-diff="medium">متوسط (25 ث)</button>
+          <button type="button" class="option-card" data-diff="hard">صعب (15 ث)</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label id="uiSubLabel">اختر المادة الدراسية:</label>
+        <div class="grid" id="subjectGrid">
+          <button type="button" class="option-card active" data-sub="all">تحدي شامل</button>
+          <button type="button" class="option-card" data-sub="math">الرياضيات</button>
+          <button type="button" class="option-card" data-sub="science">العلوم</button>
+          <button type="button" class="option-card" data-sub="arabic">لغتي الجميلة</button>
+          <button type="button" class="option-card" data-sub="english">اللغة الإنجليزية</button>
+          <button type="button" class="option-card" data-sub="islamic">الدراسات الإسلامية</button>
+          <button type="button" class="option-card" data-sub="social">الدراسات الاجتماعية</button>
+          <button type="button" class="option-card" data-sub="digital">المهارات الرقمية</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn-primary" id="startQuizBtn">ابدأ المسابقة الآن</button>
+        <button type="button" class="btn-secondary" id="resetHistoryBtn">تصفير سجل الأسئلة</button>
+      </div>
+    </section>
+
+    <section class="card hidden" id="quizScreen">
+      <div class="quiz-meta">
+        <span id="playerInfoText"></span>
+        <span id="progressText"></span>
+        <span id="scoreText"></span>
+        <span class="badge" id="timerBadge">الوقت: 35 ث</span>
+      </div>
+
+      <div class="tags">
+        <span class="tag" id="gradeTag"></span>
+        <span class="tag" id="subjectTag"></span>
+        <span class="tag" id="diffTag"></span>
+      </div>
+
+      <div class="question-banner text-only" id="questionBanner">
+        <h2 class="question-text" id="questionText"></h2>
+        <div class="hidden" id="questionVisual"></div>
+      </div>
+
+      <div class="choices" id="choicesList"></div>
+      <div class="feedback-box" id="feedbackBox"></div>
+
+      <div class="actions">
+        <button type="button" class="btn-primary" id="nextBtn" disabled>السؤال التالي</button>
+        <button type="button" class="btn-secondary" id="changePlayerBtn">تغيير الإعدادات</button>
+      </div>
+    </section>
+
+    <section class="card hidden" id="resultScreen">
+      <h2 id="resultStudentLine"></h2>
+      <div class="score-big" id="finalScoreText"></div>
+      <p id="resultMessage"></p>
+      <div class="actions">
+        <button type="button" class="btn-primary" id="playAgainBtn">إعادة الجولة</button>
+        <button type="button" class="btn-secondary" id="backSetupBtn">العودة للإعدادات</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const TIME_BY_DIFF = { easy: 35, medium: 25, hard: 15 };
+    const STORAGE_KEY = "naif_quiz_2000_seen_v2";
+
+    const GRADE_LABELS = {
+      ar: { 4: "الصف الرابع الابتدائي", 6: "الصف السادس الابتدائي" },
+      en: { 4: "Grade 4", 6: "Grade 6" }
+    };
+
+    const SUBJECT_LABELS = {
+      ar: {
+        all: "تحدي شامل", math: "الرياضيات", science: "العلوم", arabic: "لغتي الجميلة",
+        english: "اللغة الإنجليزية", islamic: "الدراسات الإسلامية", social: "الدراسات الاجتماعية", digital: "المهارات الرقمية"
+      },
+      en: {
+        all: "All Subjects", math: "Mathematics", science: "Science", arabic: "Arabic",
+        english: "English", islamic: "Islamic Studies", social: "Social Studies", digital: "Digital Skills"
+      }
+    };
+
+    const DIFF_LABELS = {
+      ar: { easy: "سهل", medium: "متوسط", hard: "صعب" },
+      en: { easy: "Easy", medium: "Medium", hard: "Hard" }
+    };
+
+    const VISUALS = {
+      math: `<svg viewBox="0 0 220 135" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="6" width="208" height="123" rx="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/><polygon points="35,98 85,35 125,98" fill="#fff" stroke="#1e3a5f" stroke-width="2.5"/><circle cx="160" cy="65" r="24" fill="#fff7ed" stroke="#f97316" stroke-width="2.5"/><text x="160" y="71" text-anchor="middle" font-size="14" font-weight="bold" fill="#c2410c">π • ∠</text><text x="110" y="120" text-anchor="middle" font-size="11" font-weight="bold" fill="#0b192c">الرياضيات والهندسة</text></svg>`,
+      science: `<svg viewBox="0 0 220 135" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="6" width="208" height="123" rx="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/><circle cx="72" cy="66" r="25" fill="#fff" stroke="#0284c7" stroke-width="2.5"/><circle cx="72" cy="66" r="9" fill="#f97316"/><ellipse cx="72" cy="66" rx="35" ry="12" fill="none" stroke="#1e3a5f" stroke-width="2" transform="rotate(-22 72 66)"/><text x="155" y="60" text-anchor="middle" font-size="14" font-weight="bold" fill="#0b192c">العلوم</text><text x="155" y="80" text-anchor="middle" font-size="11" font-weight="bold" fill="#0284c7">تعاريف ومفاهيم</text></svg>`,
+      social: `<svg viewBox="0 0 220 135" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="6" width="208" height="123" rx="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/><polygon points="58,30 152,26 172,72 132,106 72,88" fill="#1e3a5f" stroke="#0b192c" stroke-width="2.5"/><circle cx="116" cy="68" r="7" fill="#f97316"/><text x="116" y="52" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">SA</text><text x="110" y="122" text-anchor="middle" font-size="10" font-weight="bold" fill="#0b192c">المملكة العربية السعودية</text></svg>`,
+      digital: `<svg viewBox="0 0 220 135" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="6" width="208" height="123" rx="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/><rect x="52" y="22" width="116" height="68" rx="10" fill="#0b192c" stroke="#0284c7" stroke-width="2.5"/><rect x="60" y="30" width="100" height="52" rx="5" fill="#e0f2fe"/><text x="110" y="61" text-anchor="middle" font-size="13" font-weight="bold" fill="#0b192c">&lt; CODE /&gt;</text><rect x="92" y="90" width="36" height="8" fill="#1e3a5f"/><rect x="74" y="98" width="72" height="6" rx="3" fill="#f97316"/></svg>`
+    };
+
+    const SCIENCE_TERMS = {
+      4: [
+        ["الخلية", "وحدة بناء المخلوق الحي"],
+        ["النواة", "مركز التحكم في الخلية"],
+        ["البلاستيدات الخضراء", "مصنع الغذاء في النبات"],
+        ["الكلوروفيل", "الصبغة الخضراء في الأوراق"],
+        ["الجدار الخلوي", "طبقة صلبة تحمي النبات"],
+        ["البناء الضوئي", "صنع الغذاء بضوء الشمس"],
+        ["الفقاريات", "حيوانات لها عمود فقري"],
+        ["اللافقاريات", "حيوانات بلا عمود فقري"],
+        ["السلسلة الغذائية", "انتقال الطاقة بين الأحياء"],
+        ["المحللات", "كائنات تفكك البقايا الميتة"],
+        ["المنتجات", "كائنات تصنع غذاءها بنفسها"],
+        ["المستهلكات", "كائنات تعتمد على غيرها"],
+        ["الموطن البيئي", "المكان المناسب لعيش الكائن"],
+        ["الكتلة", "مقدار المادة في الجسم"],
+        ["الحجم", "الحيز الذي يشغله الجسم"],
+        ["التبخر", "تحول السائل إلى غاز"],
+        ["التكثف", "تحول الغاز إلى سائل"],
+        ["الانصهار", "تحول الصلب إلى سائل"],
+        ["التجمد", "تحول السائل إلى صلب"],
+        ["التغير الكيميائي", "تغير ينتج مادة جديدة"],
+        ["التغير الفيزيائي", "تغير بالشكل دون مادة جديدة"],
+        ["الجذور", "تمتص الماء من التربة"],
+        ["الساق", "ينقل الماء لأعلى النبات"],
+        ["الأوراق", "تمتص الضوء لصنع الغذاء"],
+        ["الجهاز الدوري", "ينقل الدم في الجسم"],
+        ["الجهاز التنفسي", "يمد الجسم بالأكسجين"],
+        ["الجهاز الهضمي", "يفكك الطعام للاستفادة منه"],
+        ["الموصل الحراري", "مادة تنقل الحرارة بسرعة"],
+        ["العازل الحراري", "مادة تبطئ انتقال الحرارة"],
+        ["المغناطيس", "جسم يجذب الحديد والنيكل"]
+      ],
+      6: [
+        ["نظرية الخلية", "الخلايا وحدة بناء كل حي"],
+        ["الميتوكوندريا", "مركز إنتاج طاقة الخلية"],
+        ["الانقسام المتساوي", "إنتاج خليتين متماثلتين"],
+        ["الانقسام المنصف", "إنتاج خلايا جنسية نصفية"],
+        ["النقل السلبي", "انتقال المواد بلا طاقة"],
+        ["النقل النشط", "انتقال المواد باستخدام طاقة"],
+        ["الشبكة الغذائية", "تداخل عدة سلاسل غذائية"],
+        ["التنوع الحيوي", "تعدد الأنواع بالنظام البيئي"],
+        ["النتح", "تبخر الماء من الأوراق"],
+        ["التكيف", "صفة تساعد على البقاء"],
+        ["النظام البيئي", "تفاعل حيوي مع لاحيوي"],
+        ["الجهاز العصبي", "ينقل الإشارات العصبية"],
+        ["الجهاز الهيكلي", "يدعم الجسم ويحمي الأعضاء"],
+        ["الجهاز العضلي", "يساعد على حركة الجسم"],
+        ["الصخور النارية", "ناتجة عن تبريد الصهارة"],
+        ["الصخور الرسوبية", "تتكون من ترسب الفتات"],
+        ["الصخور المتحولة", "تغيرت بالحرارة والضغط"],
+        ["التجوية", "تفتت الصخور لقطع أصغر"],
+        ["التعرية", "نقل فتات الصخور بالرياح"],
+        ["الترسيب", "تجمع الفتات بمكان جديد"],
+        ["الموارد المتجددة", "موارد تتعوض طبيعياً باستمرار"],
+        ["الوقود الأحفوري", "طاقة غير متجددة كالنفط"],
+        ["الغلاف الجوي", "طبقة الغازات حول الأرض"],
+        ["الطقس", "حالة الجو لفترة قصيرة"],
+        ["المناخ", "حالة الجو لفترة طويلة"],
+        ["الحمل الحراري", "انتقال الحرارة في الموائع"],
+        ["التوصيل الحراري", "انتقال الحرارة بالتلامس"],
+        ["الإشعاع الحراري", "انتقال الحرارة عبر الفراغ"],
+        ["الدورة الدموية", "حركة الدم بالقلب والأوعية"],
+        ["البروتينات", "مواد تساعد بنمو الخلايا"]
+      ]
+    };
+
+    const SCIENCE_ORGANS = {
+      4: [
+        ["القلب", "ضخ الدم إلى جميع أجزاء الجسم"],
+        ["الرئتان", "تبادل الغازات وإمداد الدم بالأكسجين"],
+        ["المعدة", "هضم الطعام وخلطه بالعصارات"],
+        ["الدماغ", "قيادة الجهاز العصبي والتحكم بالحواس"],
+        ["الجذور", "تثبيت النبات وامتصاص الماء والأملاح"],
+        ["الأوراق", "القيام بعملية البناء الضوئي"],
+        ["العين", "استقبال الضوء وتكوين الصور"],
+        ["الأذن", "التقاط الأصوات والمساعدة في الاتزان"]
+      ],
+      6: [
+        ["الجهاز العصبي", "استقبال المؤثرات ونقل الاستجابة السريعة"],
+        ["الجهاز الدوري", "نقل الغذاء والأكسجين والفضلات عبر الدم"],
+        ["الكليتان", "تنقية الدم من الفضلات وتوازن الماء"],
+        ["الجلد", "حماية الجسم وتنظيم حرارته"],
+        ["الثغور", "تبادل الغازات وخروج بخار الماء من الورقة"],
+        ["اللحاء", "نقل الغذاء من الأوراق إلى بقية أجزاء النبات"],
+        ["الخشب", "نقل الماء والأملاح من الجذور إلى الأوراق"],
+        ["الحجاب الحاجز", "المساعدة في حركتي الشهيق والزفير"]
+      ]
+    };
+
+    const ARABIC_PAIRS = {
+      4: {
+        synonyms: [["سريع", "عاجل"], ["جميل", "حسن"], ["فرح", "سرور"], ["مساعدة", "معاونة"], ["قوي", "متين"], ["ذكاء", "فطنة"], ["بداية", "مطلع"], ["نهاية", "خاتمة"], ["كثير", "وفير"], ["واسع", "رحب"], ["واضح", "جلي"], ["حكيم", "عاقل"], ["هادئ", "ساكن"], ["نظيف", "نقي"]],
+        opposites: [["النجاح", "الفشل"], ["النور", "الظلام"], ["الكرم", "البخل"], ["الصدق", "الكذب"], ["الحق", "الباطل"], ["العلم", "الجهل"], ["القريب", "البعيد"], ["الكبير", "الصغير"], ["الطويل", "القصير"], ["الصبر", "الجزع"], ["السلام", "الحرب"], ["الحياة", "الموت"], ["النشاط", "الكسل"], ["القوة", "الضعف"]],
+        plurals: [["كتاب", "كتب"], ["قلم", "أقلام"], ["مدرسة", "مدارس"], ["طالب", "طلاب"], ["مدينة", "مدن"], ["بيت", "بيوت"], ["شجرة", "أشجار"], ["نهر", "أنهار"], ["جبل", "جبال"], ["مسجد", "مساجد"], ["صديق", "أصدقاء"], ["درس", "دروس"]]
+      },
+      6: {
+        synonyms: [["التعاون", "التآزر"], ["الإتقان", "الإجادة"], ["الطموح", "التطلع"], ["المبادرة", "المسارعة"], ["الوفاء", "الإخلاص"], ["الثبات", "الصمود"], ["الابتكار", "الإبداع"], ["الرقي", "السمو"], ["التكافل", "التضامن"], ["المروءة", "الشهامة"]],
+        opposites: [["الإيثار", "الأنانية"], ["التواضع", "التكبر"], ["التفاؤل", "التشاؤم"], ["اليقين", "الشك"], ["الوضوح", "الغموض"], ["الوحدة", "الفرقة"], ["الرخاء", "الشدة"], ["العدل", "الظلم"], ["الأمانة", "الخيانة"], ["العزيمة", "التردد"]],
+        forms: [["كتب", "كاتب", "مكتوب"], ["علم", "عالم", "معلوم"], ["فتح", "فاتح", "مفتوح"], ["نصر", "ناصر", "منصور"], ["صنع", "صانع", "مصنوع"], ["سمع", "سامع", "مسموع"], ["حفظ", "حافظ", "محفوظ"], ["درس", "دارس", "مدروس"], ["شرح", "شارح", "مشروح"], ["طلب", "طالب", "مطلوب"]]
+      }
+    };
+
+    const ENGLISH_BANK = {
+      4: {
+        vocab: [["School", "مدرسة"], ["Book", "كتاب"], ["Teacher", "معلم"], ["Student", "طالب"], ["Water", "ماء"], ["Sun", "شمس"], ["Moon", "قمر"], ["Star", "نجمة"], ["Tree", "شجرة"], ["Apple", "تفاحة"], ["House", "منزل"], ["Car", "سيارة"], ["Friend", "صديق"], ["Family", "عائلة"], ["Clock", "ساعة"], ["Table", "طاولة"], ["Chair", "كرسي"], ["Window", "نافذة"], ["Door", "باب"], ["Pencil", "قلم رصاص"]],
+        opposites: [["Hot", "Cold"], ["Big", "Small"], ["Happy", "Sad"], ["Fast", "Slow"], ["Up", "Down"], ["Day", "Night"], ["Good", "Bad"], ["Open", "Close"], ["Old", "New"], ["Tall", "Short"]]
+      },
+      6: {
+        vocab: [["Environment", "بيئة"], ["Energy", "طاقة"], ["Science", "علوم"], ["History", "تاريخ"], ["Future", "مستقبل"], ["Library", "مكتبة"], ["Planet", "كوكب"], ["Ocean", "محيط"], ["Desert", "صحراء"], ["Journey", "رحلة"], ["Bridge", "جسر"], ["Museum", "متحف"], ["Culture", "ثقافة"], ["Success", "نجاح"], ["Respect", "احترام"], ["Healthy", "صحي"], ["Weather", "طقس"], ["Forest", "غابة"]],
+        past: [["go", "went"], ["see", "saw"], ["eat", "ate"], ["write", "wrote"], ["read", "read"], ["come", "came"], ["make", "made"], ["take", "took"], ["buy", "bought"], ["swim", "swam"], ["speak", "spoke"], ["find", "found"]]
+      }
+    };
+
+    const STATIC_EXTRA = {
+      islamic: [
+        ["الركن الأول من أركان الإسلام", "الشهادتان", ["إقام الصلاة", "إيتاء الزكاة", "صوم رمضان"]],
+        ["عدد الصلوات المفروضة يومياً", "خمس صلوات", ["ثلاث صلوات", "أربع صلوات", "ست صلوات"]],
+        ["الكتاب المنزل على نبينا محمد ﷺ", "القرآن الكريم", ["التوراة", "الإنجيل", "الزبور"]],
+        ["عدد أركان الإيمان", "ستة أركان", ["خمسة أركان", "أربعة أركان", "سبعة أركان"]],
+        ["عدد ركعات صلاة الفجر", "ركعتان", ["ثلاث ركعات", "أربع ركعات", "ركعة واحدة"]],
+        ["السورة التي تعدل ثلث القرآن", "الإخلاص", ["الفلق", "الناس", "الكوثر"]],
+        ["معنى التوحيد في الإسلام", "إفراد الله بالعبادة", ["التعلق بالتمائم", "الدعاء لغير الله", "الحلف بغير الله"]],
+        ["ما يقال قبل تناول الطعام", "بسم الله", ["الحمد لله", "سبحان الله", "الله أكبر"]],
+        ["الركن الثالث من أركان الإسلام", "إيتاء الزكاة", ["صوم رمضان", "حج البيت", "الشهادتان"]],
+        ["حكم صلاة الجمعة للمقيم القادر", "واجبة عينياً", ["مستحبة فقط", "مباحة عامة", "مكروهة شرعاً"]],
+        ["أول ما يُسأل عنه العبد يوم القيامة", "الصلاة", ["الصوم", "الزكاة", "الحج"]],
+        ["من أعظم حقوق الوالدين", "البر والطاعة", ["رفع الصوت", "الإهمال", "المقاطعة"]]
+      ],
+      social: [
+        ["عاصمة المملكة العربية السعودية", "الرياض", ["الدمام", "أبها", "تبوك"]],
+        ["الجهة المقابلة للشرق", "الغرب", ["الشمال", "الجنوب", "الشمال الشرقي"]],
+        ["مؤسس المملكة العربية السعودية", "الملك عبدالعزيز", ["الملك فيصل", "الملك فهد", "الملك عبدالله"]],
+        ["المسطح المائي غرب المملكة", "البحر الأحمر", ["الخليج العربي", "البحر الميت", "المحيط الهندي"]],
+        ["المسطح المائي شرق المملكة", "الخليج العربي", ["البحر الأحمر", "المحيط الهادي", "البحر المتوسط"]],
+        ["عاصمة الدولة السعودية الأولى", "الدرعية", ["الرياض", "الطائف", "المدينة"]],
+        ["العملة الرسمية للمملكة", "الريال السعودي", ["الدينار", "الدرهم", "الجنيه"]],
+        ["موقع الحرم المكي الشريف", "مكة المكرمة", ["جدة", "الرياض", "الطائف"]],
+        ["القارة التي تقع فيها المملكة", "آسيا", ["أوروبا", "أفريقيا", "أمريكا"]],
+        ["معنى الخريطة الجغرافية", "رسم مصغّر للأرض", ["كتاب قصصي", "آلة حاسبة", "ساعة زمنية"]],
+        ["لون علم المملكة العربية السعودية", "أخضر", ["أزرق", "أحمر", "أصفر"]],
+        ["هدف رؤية السعودية 2030", "تنمية الوطن والمجتمع", ["إيقاف التجارة", "إلغاء السياحة", "تقليل التعليم"]]
+      ],
+      digital: [
+        ["مثال على وحدات الإدخال", "لوحة المفاتيح", ["الشاشة", "الطابعة", "السماعات"]],
+        ["مثال على وحدات الإخراج", "الطابعة", ["الفأرة", "الميكروفون", "الماسح الضوئي"]],
+        ["البرنامج المناسب لكتابة النصوص", "معالج النصوص", ["الآلة الحاسبة", "مشغل الصوت", "لوحة التحكم"]],
+        ["من قواعد السلامة الرقمية", "إخفاء كلمة المرور", ["نشر البيانات", "فتح الروابط", "إلغاء الحماية"]],
+        ["تعريف الملف الرقمي", "بيانات مخزنة باسم", ["سلك كهرباء", "مروحة تبريد", "إطار شاشة"]],
+        ["تعريف الخوارزمية", "خطوات مرتبة للحل", ["لعبة فيديو", "فيروس حاسوبي", "طابعة ملونة"]],
+        ["جهاز ربط الحاسب بالإنترنت", "الراوتر", ["الفأرة", "السماعة", "الميكروفون"]],
+        ["فائدة النسخ الاحتياطي", "حماية البيانات من الضياع", ["رفع حرارة الجهاز", "إبطاء المتصفح", "حذف الصور"]]
+      ]
+    };
+
+    const EXTRA_STATIC_BANK = {
+      islamic: [
+        ["متى يبدأ وقت صلاة الفجر", "من طلوع الفجر الصادق إلى طلوع الشمس", ["من الظهر إلى العصر", "بعد غروب الشمس", "في منتصف الليل"]],
+        ["ما حكم بر الوالدين", "واجب مؤكد", ["مستحب فقط", "مباح عند الفراغ", "مكروه أحياناً"]],
+        ["ما معنى الصدق في القول", "مطابقة الكلام للواقع", ["المبالغة في الوصف", "إخفاء الحقيقة", "كثرة المزاح"]],
+        ["كم عدد سور القرآن الكريم", "114 سورة", ["100 سورة", "120 سورة", "99 سورة"]],
+        ["ما اسم السورة الأولى في المصحف", "الفاتحة", ["البقرة", "آل عمران", "الناس"]],
+        ["ما حكم صوم رمضان", "ركن من أركان الإسلام", ["سنة مؤكدة", "نافلة اختيارية", "واجب على المسافر فقط"]],
+        ["ما معنى الإحسان في العبادة", "أن تعبد الله كأنك تراه", ["أداء الصلاة بسرعة", "ترك النوافل تماماً", "الرياء أمام الناس"]],
+        ["ما الركن الرابع من أركان الإسلام", "صوم رمضان", ["إيتاء الزكاة", "حج البيت", "إقام الصلاة"]]
+      ],
+      social: [
+        ["أين يقع مقر الحكم في الدولة السعودية الأولى", "الدرعية", ["جدة", "الطائف", "الخبر"]],
+        ["ما أكبر صحراء رملية في المملكة", "الربع الخالي", ["النفود الكبير", "الدهناء", "تهامة"]],
+        ["ما معنى خطوط الطول ودوائر العرض", "شبكة لتحديد المواقع على الخريطة", ["مقياس لسرعة الرياح", "أداة لقياس الحرارة", "نوع من الصخور"]],
+        ["ما اليوم الوطني للمملكة العربية السعودية", "23 سبتمبر", ["1 يناير", "15 مايو", "30 نوفمبر"]],
+        ["ما أقدم مدينة ساحلية مهمة على البحر الأحمر", "جدة", ["حائل", "بريدة", "الأحساء"]],
+        ["ما المقصود بالهوية الوطنية", "الانتماء والاعتزاز بالوطن وقيمه", ["السفر للخارج", "تغيير اللغة", "شراء المنتجات"]],
+        ["ما الجهة التي تقع فيها منطقة تبوك", "شمال غرب المملكة", ["جنوب شرق المملكة", "وسط الخليج العربي", "أقصى الجنوب"]],
+        ["ما معنى المقياس في الخريطة", "نسبة البعد على الخريطة للواقع", ["لون الجبال العالية", "اتجاه الشمال فقط", "اسم المدينة الكبرى"]]
+      ],
+      digital: [
+        ["ما وظيفة نظام التشغيل", "إدارة موارد الجهاز وتشغيل البرامج", ["تبريد المعالج فقط", "طباعة الأوراق يدوياً", "تنظيف الشاشة"]],
+        ["أي مما يلي يُعد متصفح إنترنت", "متصفح الويب", ["جدول البيانات", "محرر الصوت", "برنامج الضغط"]],
+        ["ما أفضل صفة لكلمة مرور قوية", "مزيج من حروف وأرقام ورموز", ["اسم المستخدم فقط", "تاريخ الميلاد", "1234"]],
+        ["ما فائدة البريد الإلكتروني الرسمي", "تبادل الرسائل والملفات بسرعة", ["زيادة مساحة القرص", "إيقاف الاتصال", "حذف الحسابات"]],
+        ["ما المقصود بالقرصنة الإلكترونية", "الدخول غير المصرح به للبيانات", ["تحديث النظام", "حفظ نسخة احتياطية", "تنظيم المجلدات"]],
+        ["ما أداة تنظيم المهام والجداول", "التقويم الرقمي", ["مكبر الصوت", "كابل الطاقة", "بطاقة الذاكرة"]],
+        ["ما فائدة التحديثات الأمنية", "سد الثغرات وحماية النظام", ["مسح الملفات الشخصية", "إبطاء المعالج عمداً", "تعطيل الشبكة"]],
+        ["ما المقصود بالملف المضغوط", "تقليل حجم الملفات لتسهيل النقل", ["ملف تالف لا يُفتح", "صورة بدقة منخفضة", "برنامج مكافحة فيروسات"]]
+      ]
+    };
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function pickWrong(pool, exclude, count = 3) {
+      const filtered = pool.filter((x) => x !== exclude);
+      return shuffle(Array.from(new Set(filtered))).slice(0, count);
+    }
+
+    function buildMegaBankForGrade(grade) {
+      const items = [];
+      const seenKeys = new Set();
+      const add = (subject, q, correct, wrong, note) => {
+        if (!correct || wrong.length < 3) return;
+        const key = `${grade}|${subject}|${q}`;
+        if (seenKeys.has(key)) return;
+        seenKeys.add(key);
+        items.push({
+          key,
+          subject,
+          grade: String(grade),
+          visual: VISUALS[subject] ? subject : null,
+          q,
+          correct: String(correct),
+          wrong: wrong.slice(0, 3).map(String),
+          note: note || `الإجابة الصحيحة: ${correct}`
+        });
+      };
+
+      const sciList = SCIENCE_TERMS[grade];
+      const allDefs = sciList.map((x) => x[1]);
+      const allTerms = sciList.map((x) => x[0]);
+      sciList.forEach(([term, def], idx) => {
+        add("science", `ما المقصود بمفهوم (${term})؟`, def, pickWrong(allDefs, def), `${term}: ${def}.`);
+        add("science", `أي مصطلح علمي يعبّر عن: (${def})؟`, term, pickWrong(allTerms, term), `${def} يُعرف باسم ${term}.`);
+        add("science", `اختر الوصف الأدق لـ (${term}) في كتاب العلوم:`, def, pickWrong(allDefs, def), `${term}: ${def}.`);
+        const otherDef = allDefs[(idx + 3) % allDefs.length];
+        add("science", `العبارة: "${term} تعني ${def}" — ما تقييمك لها؟`, "عبارة صحيحة علمياً", ["عبارة خاطئة تماماً", "تخص مادة الرياضيات", "معلومة غير مكتملة"], `صحيح، ${term} تعني ${def}.`);
+        add("science", `العبارة: "${term} تعني ${otherDef}" — ما تقييمك لها؟`, "عبارة خاطئة علمياً", ["عبارة صحيحة تماماً", "تخص الفضاء فقط", "لا يمكن تحديدها"], `خطأ، الصحيح أن ${term} تعني ${def}.`);
+      });
+
+      const organs = SCIENCE_ORGANS[grade] || [];
+      const organNames = organs.map((x) => x[0]);
+      const organFuncs = organs.map((x) => x[1]);
+      organs.forEach(([organ, func]) => {
+        add("science", `ما الوظيفة الأساسية لـ (${organ})؟`, func, pickWrong(organFuncs, func), `${organ}: ${func}.`);
+        add("science", `أي عضو أو تركيب يقوم بـ (${func})؟`, organ, pickWrong(organNames, organ), `الوظيفة تخص ${organ}.`);
+      });
+
+      for (let i = 0; i < 720; i++) {
+        const d1 = 1 + (i % 9);
+        const d2 = (i * 3) % 10;
+        const d3 = (i * 7) % 10;
+        const d4 = (i * 5) % 10;
+        const num = d1 * 1000 + d2 * 100 + d3 * 10 + d4;
+        add("math", `ما القيمة المنزلية للرقم (${d1}) في العدد ${num.toLocaleString("en-US")}؟`, `${d1 * 1000}`, [`${d1 * 100}`, `${d1 * 10}`, `${d1 * 10000}`], `الرقم ${d1} في منزلة الآلاف.`);
+        add("math", `في أي منزلة يقع الرقم (${d3}) في العدد ${num.toLocaleString("en-US")}؟`, "العشرات", ["الآحاد", "المئات", "الآلاف"], `الرقم ${d3} في منزلة العشرات.`);
+
+        const base = 100 * (2 + (i % 80)) + ((i * 17) % 95);
+        const rounded = Math.round(base / 100) * 100;
+        add("math", `قرّب العدد ${base} إلى أقرب مئة:`, `${rounded}`, [`${rounded + 100}`, `${Math.max(0, rounded - 100)}`, `${rounded + 50}`], `عند التقريب لأقرب مئة يكون الناتج ${rounded}.`);
+
+        const L = 3 + (i % 24);
+        const W = 2 + ((i * 2) % 16);
+        const peri = 2 * (L + W);
+        add("math", `ما محيط مستطيل طوله ${L} سم وعرضه ${W} سم؟`, `${peri} سم`, [`${L * W} سم`, `${L + W} سم`, `${peri + 4} سم`], `المحيط = 2 × (${L} + ${W}) = ${peri} سم.`);
+
+        const cmpA = 120 + ((i * 19) % 900);
+        const cmpB = cmpA + ((i % 2 === 0) ? 30 : -30);
+        const cmpAns = cmpA > cmpB ? ">" : "<";
+        add("math", `اختر الرمز الصحيح للمقارنة: ${cmpA} __ ${cmpB}`, cmpAns, [cmpAns === ">" ? "<" : ">", "=", "≠"], `المقارنة الصحيحة هي ${cmpA} ${cmpAns} ${cmpB}.`);
+
+        if (grade === 6) {
+          const a = 2 + (i % 18);
+          const avg = a + 2;
+          const c = a + 4;
+          add("math", `ما المتوسط الحسابي للأعداد: ${a} ، ${avg} ، ${c}؟`, `${avg}`, [`${a}`, `${c}`, `${a + avg + c}`], `المتوسط = (${a}+${avg}+${c}) ÷ 3 = ${avg}.`);
+          const area = L * W;
+          add("math", `ما مساحة مستطيل طوله ${L} م وعرضه ${W} م؟`, `${area} م²`, [`${peri} م²`, `${area + L} م²`, `${Math.max(1, area - W)} م²`], `المساحة = ${L} × ${W} = ${area} م².`);
+          const pBase = 10 + (i % 15);
+          const pAdd = 2 + (i % 6);
+          const pMul = 2 + (i % 4);
+          add("math", `احسب قيمة العبارة: ${pBase} + ${pAdd} × ${pMul}`, `${pBase + pAdd * pMul}`, [`${(pBase + pAdd) * pMul}`, `${pBase + pAdd + pMul}`, `${pBase * pMul + pAdd}`], `الضرب أولاً ثم الجمع.`);
+          const m = 1 + (i % 12);
+          add("math", `حوّل ${m} أمتار إلى سنتيمترات:`, `${m * 100} سم`, [`${m * 10} سم`, `${m * 1000} سم`, `${m + 100} سم`], `1 متر = 100 سم.`);
+        } else {
+          const x = 10 + (i % 75);
+          const y = 5 + ((i * 3) % 55);
+          add("math", `ما ناتج جمع ${x} + ${y}؟`, `${x + y}`, [`${x + y + 10}`, `${Math.max(1, x + y - 5)}`, `${x + y + 2}`], `${x} + ${y} = ${x + y}.`);
+          const big = 90 + (i % 150);
+          const small = 10 + (i % 65);
+          add("math", `ما ناتج طرح ${big} - ${small}؟`, `${big - small}`, [`${big - small + 5}`, `${Math.max(0, big - small - 4)}`, `${big - small + 10}`], `${big} - ${small} = ${big - small}.`);
+          const kg = 1 + (i % 10);
+          add("math", `حوّل ${kg} كجم إلى جرامات:`, `${kg * 1000} جم`, [`${kg * 100} جم`, `${kg * 10} جم`, `${kg + 1000} جم`], `1 كجم = 1000 جم.`);
+        }
+      }
+
+      const ar = ARABIC_PAIRS[grade];
+      if (grade === 4) {
+        const syns = ar.synonyms;
+        const opps = ar.opposites;
+        const plus = ar.plurals;
+        const synVals = syns.map((x) => x[1]);
+        const oppVals = opps.map((x) => x[1]);
+        const pluVals = plus.map((x) => x[1]);
+        syns.forEach(([w, m]) => {
+          add("arabic", `ما مرادف كلمة (${w})؟`, m, pickWrong(synVals, m), `مرادف ${w} هو ${m}.`);
+          add("arabic", `أي كلمة تقارب في معناها كلمة (${m})؟`, w, pickWrong(syns.map((x) => x[0]), w), `${w} تعني ${m}.`);
+          add("arabic", `في الجملة: "قرأت عن ${w}"، مرادف (${w}) هو:`, m, pickWrong(synVals, m), `مرادف ${w} هو ${m}.`);
+        });
+        opps.forEach(([w, o]) => {
+          add("arabic", `ما ضد كلمة (${w})؟`, o, pickWrong(oppVals, o), `ضد ${w} هو ${o}.`);
+          add("arabic", `أي كلمة عكس معنى (${o})؟`, w, pickWrong(opps.map((x) => x[0]), w), `عكس ${o} هو ${w}.`);
+        });
+        plus.forEach(([s, p]) => {
+          add("arabic", `ما جمع كلمة (${s})؟`, p, pickWrong(pluVals, p), `جمع ${s} هو ${p}.`);
+          add("arabic", `ما مفرد كلمة (${p})؟`, s, pickWrong(plus.map((x) => x[0]), s), `مفرد ${p} هو ${s}.`);
+        });
+      } else {
+        const syns = ar.synonyms;
+        const opps = ar.opposites;
+        const forms = ar.forms;
+        syns.forEach(([w, m]) => {
+          add("arabic", `ما مرادف كلمة (${w})؟`, m, pickWrong(syns.map((x) => x[1]), m), `مرادف ${w} هو ${m}.`);
+          add("arabic", `أي كلمة تحمل معنى (${m})؟`, w, pickWrong(syns.map((x) => x[0]), w), `${w} تعني ${m}.`);
+        });
+        opps.forEach(([w, o]) => {
+          add("arabic", `ما ضد كلمة (${w})؟`, o, pickWrong(opps.map((x) => x[1]), o), `ضد ${w} هو ${o}.`);
+        });
+        forms.forEach(([v, f, maf]) => {
+          add("arabic", `ما اسم الفاعل من الفعل (${v})؟`, f, pickWrong(forms.map((x) => x[1]), f), `على وزن فاعل: ${f}.`);
+          add("arabic", `ما اسم المفعول من الفعل (${v})؟`, maf, pickWrong(forms.map((x) => x[2]), maf), `على وزن مفعول: ${maf}.`);
+        });
+      }
+
+      const en = ENGLISH_BANK[grade];
+      const allArMeanings = en.vocab.map((x) => x[1]);
+      const allEnWords = en.vocab.map((x) => x[0]);
+      en.vocab.forEach(([ew, aw]) => {
+        add("english", `What is the Arabic meaning of (${ew})?`, aw, pickWrong(allArMeanings, aw), `${ew} = ${aw}.`);
+        add("english", `How do you say (${aw}) in English?`, ew, pickWrong(allEnWords, ew), `${aw} = ${ew}.`);
+        add("english", `Choose the correct translation for (${ew}):`, aw, pickWrong(allArMeanings, aw), `${ew} = ${aw}.`);
+      });
+      if (en.opposites) {
+        const opVals = en.opposites.map((x) => x[1]);
+        en.opposites.forEach(([a, b]) => {
+          add("english", `What is the opposite of (${a})?`, b, pickWrong(opVals, b), `Opposite of ${a} is ${b}.`);
+        });
+      }
+      if (en.past) {
+        const pVals = en.past.map((x) => x[1]);
+        en.past.forEach(([a, b]) => {
+          add("english", `What is the past tense of (${a})?`, b, pickWrong(pVals, b), `Past of ${a} is ${b}.`);
+        });
+      }
+
+      Object.entries(STATIC_EXTRA).forEach(([sub, list]) => {
+        list.forEach(([q, c, w]) => {
+          add(sub, `ما الإجابة الصحيحة لـ: ${q}؟`, c, w, `${q}: ${c}.`);
+          add(sub, `أي خيار يطابق: ${q}؟`, c, w, `الصواب هو ${c}.`);
+        });
+      });
+      Object.entries(EXTRA_STATIC_BANK).forEach(([sub, list]) => {
+        list.forEach(([q, c, w]) => {
+          add(sub, `اختر الإجابة الصحيحة: ${q}؟`, c, w, `${q}: ${c}.`);
+          add(sub, `ما المعلومة الصحيحة حول: ${q}؟`, c, w, `الصواب هو ${c}.`);
+        });
+      });
+
+      return items;
+    }
+
+    const ALL_BANK = {
+      4: buildMegaBankForGrade(4),
+      6: buildMegaBankForGrade(6)
+    };
+    const TOTAL_ALL_QUESTIONS = ALL_BANK[4].length + ALL_BANK[6].length;
+
+    let state = {
+      lang: "ar",
+      playerName: "",
+      grade: "4",
+      difficulty: "easy",
+      subject: "all",
+      questions: [],
+      index: 0,
+      score: 0,
+      answered: false,
+      timeLeft: 35,
+      timerId: null
+    };
+
+    const el = (id) => document.getElementById(id);
+
+    function loadSeen() {
+      try {
+        return new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+      } catch {
+        return new Set();
+      }
+    }
+
+    function saveSeen(set) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...set]));
+      } catch {}
+    }
+
+    function updateBankStat() {
+      const g = Number(state.grade);
+      const bank = ALL_BANK[g].filter((q) => state.subject === "all" || q.subject === state.subject);
+      const seen = loadSeen();
+      const unseen = bank.filter((q) => !seen.has(q.key)).length;
+      el("bankStatBadge").textContent =
+        state.lang === "ar"
+          ? `جديدة: ${unseen} / ${bank.length} (الإجمالي ${TOTAL_ALL_QUESTIONS})`
+          : `New: ${unseen} / ${bank.length} (Total ${TOTAL_ALL_QUESTIONS})`;
+    }
+
+    function syncPlayerBadge() {
+      const activeName = state.playerName || el("playerNameInput").value.trim();
+      el("headerPlayerBadge").textContent = activeName
+        ? (state.lang === "ar" ? `المشارك: ${activeName}` : `Player: ${activeName}`)
+        : (state.lang === "ar" ? "المشارك: لم يُدخل بعد" : "Player: Not entered yet");
+    }
+
+    el("playerNameInput").addEventListener("input", () => {
+      el("nameError").textContent = "";
+      state.playerName = el("playerNameInput").value.trim();
+      syncPlayerBadge();
+    });
+
+    document.querySelectorAll("#gradeGrid .option-card").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#gradeGrid .option-card").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.grade = btn.dataset.grade;
+        updateBankStat();
+      });
+    });
+
+    document.querySelectorAll("#difficultyGrid .option-card").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#difficultyGrid .option-card").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.difficulty = btn.dataset.diff;
+      });
+    });
+
+    document.querySelectorAll("#subjectGrid .option-card").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#subjectGrid .option-card").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.subject = btn.dataset.sub;
+        updateBankStat();
+      });
+    });
+
+    el("resetHistoryBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      updateBankStat();
+    });
+
+    function buildQuestionSet() {
+      const g = Number(state.grade);
+      const pool = ALL_BANK[g].filter((q) => state.subject === "all" || q.subject === state.subject);
+      const seen = loadSeen();
+      let unseen = pool.filter((q) => !seen.has(q.key));
+      if (unseen.length < 10) {
+        pool.forEach((q) => seen.delete(q.key));
+        unseen = pool;
+      }
+      const chosen = shuffle(unseen).slice(0, Math.min(10, unseen.length)).map((item) => ({
+        ...item,
+        diff: state.difficulty,
+        shuffledChoices: shuffle([item.correct, ...item.wrong])
+      }));
+      chosen.forEach((c) => seen.add(c.key));
+      saveSeen(seen);
+      updateBankStat();
+      return chosen;
+    }
+
+    function startQuiz() {
+      const enteredName = el("playerNameInput").value.trim();
+      if (!enteredName) {
+        el("nameError").textContent =
+          state.lang === "ar" ? "فضلاً اكتب اسم الطالب أولاً." : "Please enter student name first.";
+        el("playerNameInput").focus();
+        return;
+      }
+      state.playerName = enteredName;
+      syncPlayerBadge();
+      state.questions = buildQuestionSet();
+      state.index = 0;
+      state.score = 0;
+      el("setupScreen").classList.add("hidden");
+      el("resultScreen").classList.add("hidden");
+      el("quizScreen").classList.remove("hidden");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      clearInterval(state.timerId);
+      state.answered = false;
+      el("nextBtn").disabled = true;
+      el("feedbackBox").className = "feedback-box";
+      el("feedbackBox").textContent = "";
+
+      const qObj = state.questions[state.index];
+      const total = state.questions.length;
+
+      el("playerInfoText").textContent = state.lang === "ar" ? `الطالب: ${state.playerName}` : `Student: ${state.playerName}`;
+      el("progressText").textContent = state.lang === "ar" ? `السؤال ${state.index + 1} من ${total}` : `Question ${state.index + 1} of ${total}`;
+      el("scoreText").textContent = state.lang === "ar" ? `النقاط: ${state.score}` : `Score: ${state.score}`;
+
+      el("gradeTag").textContent = GRADE_LABELS[state.lang][qObj.grade] || "";
+      el("subjectTag").textContent = SUBJECT_LABELS[state.lang][qObj.subject] || qObj.subject;
+      el("diffTag").textContent = DIFF_LABELS[state.lang][qObj.diff] || qObj.diff;
+      el("questionText").textContent = qObj.q;
+
+      const banner = el("questionBanner");
+      const visualBox = el("questionVisual");
+      if (qObj.visual && VISUALS[qObj.visual]) {
+        banner.classList.remove("text-only");
+        visualBox.classList.remove("hidden");
+        visualBox.innerHTML = VISUALS[qObj.visual];
+      } else {
+        banner.classList.add("text-only");
+        visualBox.classList.add("hidden");
+        visualBox.innerHTML = "";
+      }
+
+      const choicesWrap = el("choicesList");
+      choicesWrap.innerHTML = "";
+      qObj.shuffledChoices.forEach((choiceText) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "choice-btn";
+        b.textContent = choiceText;
+        b.addEventListener("click", () => selectAnswer(choiceText, b));
+        choicesWrap.appendChild(b);
+      });
+
+      state.timeLeft = TIME_BY_DIFF[state.difficulty];
+      updateTimerUI();
+      state.timerId = setInterval(() => {
+        state.timeLeft--;
+        updateTimerUI();
+        if (state.timeLeft <= 0) {
+          clearInterval(state.timerId);
+          timeOutAnswer();
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const badge = el("timerBadge");
+      badge.textContent = state.lang === "ar" ? `الوقت: ${state.timeLeft} ث` : `Time: ${state.timeLeft}s`;
+      badge.classList.toggle("danger", state.timeLeft <= 5);
+    }
+
+    function selectAnswer(chosenText, clickedBtn) {
+      if (state.answered) return;
+      state.answered = true;
+      clearInterval(state.timerId);
+
+      const qObj = state.questions[state.index];
+      document.querySelectorAll(".choice-btn").forEach((b) => {
+        b.disabled = true;
+        if (b.textContent === qObj.correct) b.classList.add("correct");
+      });
+
+      const fb = el("feedbackBox");
+      if (chosenText === qObj.correct) {
+        state.score++;
+        fb.className = "feedback-box show ok";
+        fb.textContent = state.lang === "ar" ? `إجابة صحيحة! ${qObj.note}` : `Correct! ${qObj.note}`;
+      } else {
+        clickedBtn.classList.add("wrong");
+        fb.className = "feedback-box show bad";
+        fb.textContent = state.lang === "ar" ? `إجابة غير صحيحة. ${qObj.note}` : `Incorrect. ${qObj.note}`;
+      }
+
+      el("scoreText").textContent = state.lang === "ar" ? `النقاط: ${state.score}` : `Score: ${state.score}`;
+      el("nextBtn").disabled = false;
+      el("nextBtn").textContent =
+        state.index === state.questions.length - 1
+          ? (state.lang === "ar" ? "عرض النتيجة" : "Show Result")
+          : (state.lang === "ar" ? "السؤال التالي" : "Next Question");
+    }
+
+    function timeOutAnswer() {
+      if (state.answered) return;
+      state.answered = true;
+      const qObj = state.questions[state.index];
+      document.querySelectorAll(".choice-btn").forEach((b) => {
+        b.disabled = true;
+        if (b.textContent === qObj.correct) b.classList.add("correct");
+      });
+      const fb = el("feedbackBox");
+      fb.className = "feedback-box show bad";
+      fb.textContent = state.lang === "ar" ? `انتهى الوقت! ${qObj.note}` : `Time is up! ${qObj.note}`;
+      el("nextBtn").disabled = false;
+    }
+
+    el("startQuizBtn").addEventListener("click", startQuiz);
+    el("nextBtn").addEventListener("click", () => {
+      if (state.index < state.questions.length - 1) {
+        state.index++;
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    });
+
+    function showResult() {
+      clearInterval(state.timerId);
+      el("quizScreen").classList.add("hidden");
+      el("resultScreen").classList.remove("hidden");
+      const total = state.questions.length;
+      const gradeText = GRADE_LABELS[state.lang][state.grade] || "";
+      el("resultStudentLine").textContent =
+        state.lang === "ar" ? `الطالب: ${state.playerName} • ${gradeText}` : `Student: ${state.playerName} • ${gradeText}`;
+      el("finalScoreText").textContent = `${state.score} / ${total}`;
+      const ratio = total > 0 ? state.score / total : 0;
+      el("resultMessage").textContent =
+        ratio >= 0.8
+          ? (state.lang === "ar" ? `ممتاز يا ${state.playerName}! أداء رائع.` : `Excellent work, ${state.playerName}!`)
+          : ratio >= 0.5
+          ? (state.lang === "ar" ? `أحسنت يا ${state.playerName}!` : `Good job, ${state.playerName}!`)
+          : (state.lang === "ar" ? `محاولة طيبة يا ${state.playerName}!` : `Nice try, ${state.playerName}!`);
+    }
+
+    el("playAgainBtn").addEventListener("click", startQuiz);
+
+    function goToSetup() {
+      clearInterval(state.timerId);
+      el("quizScreen").classList.add("hidden");
+      el("resultScreen").classList.add("hidden");
+      el("setupScreen").classList.remove("hidden");
+      syncPlayerBadge();
+      updateBankStat();
+    }
+
+    el("changePlayerBtn").addEventListener("click", goToSetup);
+    el("backSetupBtn").addEventListener("click", goToSetup);
+
+    el("langToggleBtn").addEventListener("click", () => {
+      state.lang = state.lang === "ar" ? "en" : "ar";
+      const isEn = state.lang === "en";
+      document.documentElement.lang = isEn ? "en" : "ar";
+      document.documentElement.dir = isEn ? "ltr" : "rtl";
+      el("langToggleBtn").textContent = isEn ? "العربية" : "English";
+      el("uiTitle").textContent = isEn ? "Primary Quiz (Grades 4 & 6)" : "مسابقة المرحلة الابتدائية";
+      el("uiSubtitle").textContent = isEn ? "Random 2,000+ question bank" : "بنك عشوائي يتجاوز 2,000 سؤال منوع من كتب رابع وسادس";
+      el("uiWelcome").textContent = isEn ? "Welcome Champion! Choose Your Grade" : "أهلاً بك يا بطل! اختر صفك وابدأ التحدي";
+      el("uiWelcomeSub").textContent = isEn ? "Enter your name, choose grade, difficulty, and subject" : "اكتب اسمك، ثم اختر الصف ومستوى الصعوبة والمادة";
+      el("uiNameLabel").textContent = isEn ? "Participating Student Name" : "اسم الطالب المشارك";
+      el("uiGradeLabel").textContent = isEn ? "Choose Grade:" : "اختر الصف الدراسي:";
+      el("uiDiffLabel").textContent = isEn ? "Choose Difficulty:" : "اختر مستوى الصعوبة:";
+      el("uiSubLabel").textContent = isEn ? "Choose Subject:" : "اختر المادة الدراسية:";
+      el("startQuizBtn").textContent = isEn ? "Start Quiz Now" : "ابدأ المسابقة الآن";
+      el("resetHistoryBtn").textContent = isEn ? "Reset History" : "تصفير سجل الأسئلة";
+      syncPlayerBadge();
+      updateBankStat();
+      if (!el("quizScreen").classList.contains("hidden")) renderQuestion();
+    });
+
+    updateBankStat();
+  </script>
+</body>
+</html>
